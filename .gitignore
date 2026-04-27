@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# ESP-IDF build artifacts
+**/build/
+**/managed_components/
+**/.cache/
+**/sdkconfig.old
+
+# binary / firmware outputs (keep .bin paths out of repo)
+*.bin
+*.elf
+*.map
