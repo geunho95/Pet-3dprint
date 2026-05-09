@@ -44,14 +44,14 @@ static lv_obj_t *g_lbl_limit   = NULL;
 static void backlight_init(void)
 {
     ledc_timer_config_t t = {
-        .speed_mode = LEDC_LOW_SPEED_MODE, .timer_num = LEDC_TIMER_0,
+        .speed_mode = LEDC_LOW_SPEED_MODE, .timer_num = LEDC_TIMER_1,
         .duty_resolution = LEDC_TIMER_8_BIT, .freq_hz = 1000,
         .clk_cfg = LEDC_AUTO_CLK,
     };
     ESP_ERROR_CHECK(ledc_timer_config(&t));
     ledc_channel_config_t ch = {
         .gpio_num = LCD_BL, .speed_mode = LEDC_LOW_SPEED_MODE,
-        .channel = LEDC_CHANNEL_0, .timer_sel = LEDC_TIMER_0,
+        .channel = LEDC_CHANNEL_1, .timer_sel = LEDC_TIMER_1,
         .duty = 200, .hpoint = 0,
     };
     ESP_ERROR_CHECK(ledc_channel_config(&ch));
@@ -204,6 +204,7 @@ void display_init(void)
         .io_handle = io_handle, .panel_handle = panel_handle,
         .buffer_size = LCD_H_RES * LCD_V_RES / 2, .double_buffer = true,
         .hres = LCD_H_RES, .vres = LCD_V_RES, .monochrome = false,
+        .rotation = { .mirror_x = true, .mirror_y = true },
         .flags = { .buff_dma = true, .swap_bytes = true },
     };
     lv_display_t *disp = lvgl_port_add_disp(&disp_cfg);

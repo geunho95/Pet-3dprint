@@ -20,7 +20,7 @@
 // 0 → 200 in ~0.7s, 0 → 800 in ~2.7s, 0 → 1600 in ~5.3s
 #define RAMP_INTERVAL_MS    20
 #define ACCEL_STEPS_S2      300.0f
-#define MIN_RUN_FREQ        54.0f   // below this → treat as stopped (LEDC 10-bit limit)
+#define MIN_RUN_FREQ        427.0f  // below 8 RPM → treat as stopped (noise threshold)
 
 static volatile float s_target_freq = 0.0f;
 static float s_current_freq = 0.0f;

@@ -28,9 +28,9 @@ static const struct {
     uint32_t steps_per_sec;
     const char *label;
 } kSpeeds[] = {
-    {200,  "LOW  3.75 RPM"},
-    {800,  "MID   15 RPM"},
-    {1600, "HIGH  30 RPM"},
+    {533,  "LOW   10 RPM"},
+    {1600, "MID   30 RPM"},
+    {3200, "HIGH  60 RPM"},
 };
 
 void app_main(void) {
@@ -99,7 +99,9 @@ void app_main(void) {
         if (idx == 0) {
             ESP_LOGI(TAG, "target -> STOP");
             motor_stop();
-            for (int t = 0; t < 6; t++) {
+
+            // 실제로 8 RPM 아래로 내려갈 때까지 대기 (최대 15s)
+            for (int t = 0; t < 30; t++) {
                 vTaskDelay(pdMS_TO_TICKS(500));
                 uint32_t uptime = (uint32_t)(esp_timer_get_time() / 1000000ULL);
                 display_update(motor_get_rpm(), motor_is_running(), 0.0f, false,
@@ -108,6 +110,18 @@ void app_main(void) {
                     motor_stop();
                     g_limit_triggered = true;
                     break;
+                }
+                if (!motor_is_running()) break;
+            }
+
+            // 완전히 멈춘 후 2초 홀드
+            for (int t = 0; t < 4 && !g_limit_triggered; t++) {
+                vTaskDelay(pdMS_TO_TICKS(500));
+                uint32_t uptime = (uint32_t)(esp_timer_get_time() / 1000000ULL);
+                display_update(0.0f, false, 0.0f, false, g_meters, uptime, false);
+                if (gpio_get_level(LIMIT_SW_GPIO) == LIMIT_SW_TRIGGERED) {
+                    motor_stop();
+                    g_limit_triggered = true;
                 }
             }
         }
